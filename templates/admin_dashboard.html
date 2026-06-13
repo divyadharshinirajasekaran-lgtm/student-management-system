@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-primary-custom"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h2>
+  <span class="text-muted">Welcome back, <strong>{{ current_user.username }}</strong></span>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center py-4">
+        <i class="bi bi-people-fill display-5 text-primary mb-2"></i>
+        <h2 class="fw-bold text-primary">{{ total_students }}</h2>
+        <p class="text-muted mb-0">Total Students</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center py-4">
+        <i class="bi bi-graph-up display-5 text-gold mb-2"></i>
+        <h2 class="fw-bold text-gold">{{ avg_marks }}%</h2>
+        <p class="text-muted mb-0">Average Score</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center py-4">
+        <i class="bi bi-person-badge display-5 text-info mb-2"></i>
+        <h2 class="fw-bold text-info">{{ teachers|length }}</h2>
+        <p class="text-muted mb-0">Teachers</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center py-4">
+        <i class="bi bi-person-circle display-5 text-success mb-2"></i>
+        <h2 class="fw-bold text-success">{{ total_users }}</h2>
+        <p class="text-muted mb-0">Total Users</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Subject Performance -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold"><i class="bi bi-bar-chart-fill text-gold me-2"></i>Subject Performance</h5>
+      </div>
+      <div class="card-body">
+        {% if subject_avg %}
+          {% for subject, avg in subject_avg.items() %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-semibold">{{ subject }}</span>
+              <span class="text-muted">{{ avg }}%</span>
+            </div>
+            <div class="progress" style="height:10px">
+              <div class="progress-bar bg-primary-custom"
+                   style="width:{{ avg }}%"
+                   role="progressbar"></div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-center py-4">No marks data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Teachers Management -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold"><i class="bi bi-person-badge text-info me-2"></i>Teacher Accounts</h5>
+      </div>
+      <div class="card-body">
+        {% if teachers %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Username</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for t in teachers %}
+                <tr>
+                  <td><i class="bi bi-person-circle me-1 text-info"></i>{{ t.username }}</td>
+                  <td>
+                    {% if t.is_locked %}
+                      <span class="badge bg-danger">Locked</span>
+                    {% else %}
+                      <span class="badge bg-success">Active</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <form method="POST" action="{{ url_for('toggle_lock', uid=t.id) }}" class="d-inline">
+                      <button class="btn btn-sm {% if t.is_locked %}btn-success{% else %}btn-warning{% endif %}">
+                        {% if t.is_locked %}Unlock{% else %}Lock{% endif %}
+                      </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('toggle_teacher', uid=t.id) }}" class="d-inline ms-1">
+                      <button class="btn btn-sm btn-danger" onclick="return confirm('Revoke teacher access?')">
+                        Revoke
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted text-center py-4">No teacher accounts yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Students -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold"><i class="bi bi-clock-history text-gold me-2"></i>Recent Students</h5>
+        <a href="{{ url_for('admin_students') }}" class="btn btn-sm btn-primary-custom">View All</a>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Student ID</th><th>Name</th><th>Class</th><th>Email</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in recent_students %}
+              <tr>
+                <td><span class="badge bg-primary-soft">{{ s.student_id }}</span></td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.class_name }}</td>
+                <td>{{ s.email }}</td>
+                <td>
+                  <a href="{{ url_for('view_student', sid=s.id) }}"
+                     class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

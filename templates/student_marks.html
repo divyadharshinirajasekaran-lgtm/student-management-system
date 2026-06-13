@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}My Marks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-primary-custom"><i class="bi bi-card-list me-2"></i>My Report Card</h2>
+  {% if student %}
+  <a href="{{ url_for('student_marks_download') }}" class="btn btn-success">
+    <i class="bi bi-download me-2"></i>Download CSV
+  </a>
+  {% endif %}
+</div>
+
+{% if student and marks %}
+  <!-- Summary stats -->
+  <div class="row g-3 mb-4">
+    {% set total_pct = marks | map(attribute='percentage') | list %}
+    {% set avg = (total_pct | sum / total_pct | length) | round(2) %}
+    <div class="col-md-3">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <h3 class="fw-bold text-primary">{{ marks | length }}</h3>
+        <p class="text-muted mb-0 small">Subjects</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <h3 class="fw-bold text-gold">{{ avg }}%</h3>
+        <p class="text-muted mb-0 small">Average</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <h3 class="fw-bold text-success">{{ marks | map(attribute='percentage') | max | round(1) }}%</h3>
+        <p class="text-muted mb-0 small">Best Score</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <h3 class="fw-bold text-danger">{{ marks | map(attribute='percentage') | min | round(1) }}%</h3>
+        <p class="text-muted mb-0 small">Lowest Score</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-primary-soft">
+            <tr>
+              <th>#</th><th>Subject</th><th>Marks</th><th>Total</th>
+              <th>Percentage</th><th>Grade</th><th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in marks %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td class="fw-semibold">{{ m.subject }}</td>
+              <td>{{ m.marks }}</td>
+              <td>{{ m.total_marks }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="height:8px;min-width:80px">
+                    <div class="progress-bar
+                      {% if m.percentage >= 75 %}bg-success
+                      {% elif m.percentage >= 50 %}bg-warning
+                      {% else %}bg-danger{% endif %}"
+                      style="width:{{ m.percentage }}%"></div>
+                  </div>
+                  <span>{{ m.percentage }}%</span>
+                </div>
+              </td>
+              <td><span class="badge grade-badge-{{ m.grade|replace('+','p') }}">{{ m.grade }}</span></td>
+              <td class="text-muted small">{{ m.date_uploaded.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-info border-0">
+    <i class="bi bi-info-circle me-2"></i>No marks available yet.
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<!-- Hero -->
+<div class="edu-hero rounded-4 text-white text-center py-5 mb-5 px-3">
+  <i class="bi bi-mortarboard-fill display-2 mb-3 d-block text-warning"></i>
+  <h1 class="display-5 fw-bold mb-2">Student Management System</h1>
+  <p class="lead mb-4 opacity-75">Unified platform for academic tracking, marks management & student records</p>
+  <div class="d-flex justify-content-center gap-3 flex-wrap">
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_admin %}
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-warning btn-lg fw-semibold px-5">
+          <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+        </a>
+      {% else %}
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-warning btn-lg fw-semibold px-5">
+          <i class="bi bi-house me-2"></i>My Dashboard
+        </a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('login') }}" class="btn btn-warning btn-lg fw-semibold px-5">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+      </a>
+      <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-5">
+        <i class="bi bi-person-plus me-2"></i>Register
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Features -->
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm text-center p-4 feature-card">
+      <i class="bi bi-people-fill display-5 text-primary mb-3"></i>
+      <h5 class="fw-bold">Student Records</h5>
+      <p class="text-muted small">Manage complete student profiles with personal details, class info and contact data.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm text-center p-4 feature-card">
+      <i class="bi bi-journal-check display-5 text-warning mb-3"></i>
+      <h5 class="fw-bold">Marks & Grades</h5>
+      <p class="text-muted small">Upload marks, auto-calculate percentages and grades with downloadable report cards.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm text-center p-4 feature-card">
+      <i class="bi bi-shield-check display-5 text-success mb-3"></i>
+      <h5 class="fw-bold">Secure Tracking</h5>
+      <p class="text-muted small">All logins tracked with IP, browser and device info via Universal Login Tracker.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

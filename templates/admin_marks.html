@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Admin — Upload Marks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-primary-custom"><i class="bi bi-clipboard-data me-2"></i>Marks Management</h2>
+  <a href="{{ url_for('export_marks') }}" class="btn btn-success">
+    <i class="bi bi-download me-2"></i>Export CSV
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary-custom text-white py-3">
+        <h6 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Upload Marks</h6>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Student</label>
+            <select name="student_id" class="form-select" required>
+              <option value="">Select student…</option>
+              {% for s in students %}
+              <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Subject</label>
+            <input type="text" name="subject" class="form-control" placeholder="e.g. Mathematics" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Marks Obtained</label>
+            <input type="number" name="marks" class="form-control" min="0" step="0.5" required/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Total Marks</label>
+            <input type="number" name="total_marks" class="form-control" value="100" min="1" step="0.5" required/>
+          </div>
+          <button type="submit" class="btn btn-primary-custom w-100">
+            <i class="bi bi-upload me-2"></i>Upload Marks
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold"><i class="bi bi-list-check text-gold me-2"></i>Recent Uploads</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Subject</th><th>Marks</th><th>%</th><th>Grade</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {% for m in marks_list %}
+              <tr>
+                <td class="fw-semibold">{{ m.student.name }}</td>
+                <td>{{ m.subject }}</td>
+                <td>{{ m.marks }}/{{ m.total_marks }}</td>
+                <td>{{ m.percentage }}%</td>
+                <td><span class="badge grade-badge-{{ m.grade|replace('+','p') }}">{{ m.grade }}</span></td>
+                <td class="text-muted small">{{ m.date_uploaded.strftime('%d %b %Y') }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No marks yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

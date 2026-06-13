@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Edit Mark{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary-custom text-white py-3">
+        <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Mark</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="alert alert-info border-0 mb-4">
+          <strong>Student:</strong> {{ mark.student.name }} ({{ mark.student.student_id }})
+        </div>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Subject</label>
+            <input type="text" name="subject" class="form-control"
+                   value="{{ mark.subject }}" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Marks Obtained</label>
+            <input type="number" name="marks" class="form-control"
+                   value="{{ mark.marks }}" min="0" step="0.5" required/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Total Marks</label>
+            <input type="number" name="total_marks" class="form-control"
+                   value="{{ mark.total_marks }}" min="1" step="0.5" required/>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary-custom px-4">
+              <i class="bi bi-check-circle me-2"></i>Update
+            </button>
+            <a href="{{ url_for('teacher.marks') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

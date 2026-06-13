@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary-custom text-white py-3">
+        <h5 class="mb-0"><i class="bi bi-person-gear me-2"></i>Edit Profile</h5>
+      </div>
+      <div class="card-body p-4">
+        {% if student %}
+        <div class="text-center mb-4">
+          <div class="avatar-circle mx-auto mb-2">{{ student.name[0].upper() }}</div>
+          <h5 class="fw-bold">{{ student.name }}</h5>
+          <span class="badge bg-primary-soft text-primary">{{ student.student_id }}</span>
+        </div>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" class="form-control" value="{{ student.name }}" disabled/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" class="form-control" value="{{ student.email }}" disabled/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Phone</label>
+            <input type="text" name="phone" class="form-control"
+                   value="{{ student.phone or '' }}" placeholder="Your phone number"/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Address</label>
+            <textarea name="address" class="form-control" rows="3"
+                      placeholder="Your address">{{ student.address or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary-custom w-100">
+            <i class="bi bi-check-circle me-2"></i>Save Changes
+          </button>
+        </form>
+        {% else %}
+        <div class="alert alert-warning">Student record not found.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

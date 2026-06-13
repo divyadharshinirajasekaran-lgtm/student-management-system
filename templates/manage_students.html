@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-primary-custom"><i class="bi bi-people me-2"></i>Students</h2>
+  <a href="{{ url_for('add_student') }}" class="btn btn-primary-custom">
+    <i class="bi bi-plus-circle me-2"></i>Add Student
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-8">
+        <input type="text" name="search" class="form-control"
+               placeholder="Search by name, ID or email…"
+               value="{{ search }}"/>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary-custom w-100">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+      </div>
+      <div class="col-md-2">
+        <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-primary-soft">
+          <tr>
+            <th>Student ID</th><th>Name</th><th>Class</th>
+            <th>Email</th><th>Phone</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td><span class="badge bg-primary-soft text-primary">{{ s.student_id }}</span></td>
+            <td class="fw-semibold">{{ s.name }}</td>
+            <td>{{ s.class_name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.phone }}</td>
+            <td>
+              <a href="{{ url_for('view_student', sid=s.id) }}"
+                 class="btn btn-sm btn-outline-primary me-1" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{{ url_for('edit_student', sid=s.id) }}"
+                 class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST" action="{{ url_for('delete_student', sid=s.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Delete {{ s.name }}?')">
+                <button class="btn btn-sm btn-outline-danger" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No students found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

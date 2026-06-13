@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-speedometer2 text-primary me-2"></i>Admin Dashboard</h4>
+
+<!-- Stat cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm stat-card stat-blue h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-people-fill fs-3"></i>
+        </div>
+        <div>
+          <div class="fs-2 fw-bold text-primary">{{ total_students }}</div>
+          <div class="text-muted small">Total Students</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm stat-card stat-gold h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+          <i class="bi bi-bar-chart-fill fs-3"></i>
+        </div>
+        <div>
+          <div class="fs-2 fw-bold text-warning">{{ avg_marks }}%</div>
+          <div class="text-muted small">Average Score</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm stat-card stat-green h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-success bg-opacity-10 text-success">
+          <i class="bi bi-book-fill fs-3"></i>
+        </div>
+        <div>
+          <div class="fs-2 fw-bold text-success">{{ subject_avg|length }}</div>
+          <div class="text-muted small">Subjects Tracked</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm stat-card stat-red h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+          <i class="bi bi-trophy-fill fs-3"></i>
+        </div>
+        <div>
+          <div class="fs-2 fw-bold text-danger">{{ grade_dist.get('A+', 0) + grade_dist.get('A', 0) }}</div>
+          <div class="text-muted small">A-Grade Students</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mb-4">
+  {% if subject_avg %}
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 fw-semibold py-3">
+        <i class="bi bi-bar-chart-line text-primary me-2"></i>Subject-wise Average (%)
+      </div>
+      <div class="card-body">
+        <canvas id="subjectChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  {% if grade_dist %}
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 fw-semibold py-3">
+        <i class="bi bi-pie-chart text-warning me-2"></i>Grade Distribution
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="gradeChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Recent Students -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-0 fw-semibold py-3 d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-clock-history text-primary me-2"></i>Recently Added Students</span>
+    <a href="{{ url_for('manage_students') }}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th><th>Name</th><th>Class</th><th>Email</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in recent_students %}
+          <tr>
+            <td><span class="badge bg-primary">{{ s.student_id }}</span></td>
+            <td class="fw-semibold">{{ s.name }}</td>
+            <td>{{ s.student_class or '—' }}</td>
+            <td class="text-muted">{{ s.email }}</td>
+            <td>
+              <a href="{{ url_for('student_detail', sid=s.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No students yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const subjectData = {{ subject_avg | tojson }};
+const gradeData   = {{ grade_dist  | tojson }};
+
+if (Object.keys(subjectData).length) {
+  const ctx = document.getElementById('subjectChart');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(subjectData),
+      datasets: [{
+        label: 'Avg %',
+        data: Object.values(subjectData),
+        backgroundColor: 'rgba(13,110,253,0.7)',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } }
+    }
+  });
+}
+
+if (Object.keys(gradeData).length) {
+  const gCtx = document.getElementById('gradeChart');
+  const gradeColors = {
+    'A+':'#198754','A':'#20c997','B+':'#0d6efd','B':'#6ea8fe',
+    'C':'#ffc107','D':'#fd7e14','F':'#dc3545'
+  };
+  new Chart(gCtx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(gradeData),
+      datasets: [{
+        data: Object.values(gradeData),
+        backgroundColor: Object.keys(gradeData).map(g => gradeColors[g] || '#adb5bd')
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+</script>
+{% endblock %}
+

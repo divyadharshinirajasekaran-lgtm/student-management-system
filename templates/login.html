@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Login — SMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow border-0">
+      <div class="card-header bg-primary-custom text-white text-center py-4">
+        <i class="bi bi-mortarboard-fill display-6"></i>
+        <h4 class="mt-2 mb-0">Sign In</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Username / Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control" placeholder="Enter username" required/>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" id="pwd" class="form-control" placeholder="Enter password" required/>
+              <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-semibold">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+          </button>
+        </form>
+        <hr/>
+        <p class="text-center text-muted mb-0">
+          Don't have an account?
+          <a href="{{ url_for('register') }}" class="text-gold fw-semibold">Register</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function togglePwd(){
+  const p=document.getElementById('pwd');
+  const i=document.getElementById('eyeIcon');
+  if(p.type==='password'){p.type='text';i.className='bi bi-eye-slash';}
+  else{p.type='password';i.className='bi bi-eye';}
+}
+</script>
+{% endblock %}

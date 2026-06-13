@@ -1,0 +1,97 @@
+:root {
+  --primary-blue: #1a3c6e;
+  --primary-blue-light: #2452a0;
+  --gold: #c9a227;
+  --gold-light: #f0c040;
+}
+
+/* ── base ── */
+body {
+  background-color: #f4f6fb;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ── navbar ── */
+.bg-primary-custom {
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-light) 100%) !important;
+}
+.btn-primary-custom {
+  background: var(--primary-blue);
+  border-color: var(--primary-blue);
+  color: #fff;
+}
+.btn-primary-custom:hover {
+  background: var(--primary-blue-light);
+  border-color: var(--primary-blue-light);
+  color: #fff;
+}
+.text-primary-custom { color: var(--primary-blue) !important; }
+.text-gold           { color: var(--gold) !important; }
+.btn-outline-gold {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.btn-outline-gold:hover {
+  background: var(--gold);
+  color: #fff;
+}
+
+/* ── cards ── */
+.card { border-radius: 12px !important; }
+.hero-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(26,60,110,.12);
+}
+.stat-card {
+  border-radius: 12px !important;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 24px rgba(26,60,110,.14) !important;
+}
+
+/* ── tables ── */
+.table-primary-soft thead { background: #e8eef8; color: var(--primary-blue); }
+.bg-primary-soft { background: #e8eef8 !important; }
+
+/* ── grade badges ── */
+.badge { font-size: .8rem; padding: .35em .65em; border-radius: 6px; }
+.grade-badge-Ap { background:#1a7a4a; color:#fff; }
+.grade-badge-A  { background:#2da85e; color:#fff; }
+.grade-badge-B  { background:#2980b9; color:#fff; }
+.grade-badge-C  { background:#c9a227; color:#fff; }
+.grade-badge-D  { background:#e67e22; color:#fff; }
+.grade-badge-F  { background:#c0392b; color:#fff; }
+
+/* ── avatar ── */
+.avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--primary-blue);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── navbar active ── */
+.navbar-dark .nav-link.active {
+  color: var(--gold-light) !important;
+  font-weight: 600;
+}
+.navbar-dark .nav-link { color: rgba(255,255,255,.85) !important; }
+.navbar-dark .nav-link:hover { color: #fff !important; }
+
+/* ── progress ── */
+.progress { border-radius: 10px; background: #e9ecef; }
+.progress-bar.bg-primary-custom { background: var(--primary-blue) !important; }
+
+/* ── responsive ── */
+@media (max-width: 768px) {
+  .stat-card .display-5 { font-size: 1.8rem; }
+}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Student Detail{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-primary-custom">
+    <i class="bi bi-person-circle me-2"></i>{{ student.name }}
+  </h2>
+  <a href="{{ url_for('admin_students') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary-custom text-white py-3">
+        <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Student Info</h6>
+      </div>
+      <div class="card-body">
+        <table class="table table-borderless mb-0">
+          <tr><th class="text-muted" style="width:45%">ID</th><td>{{ student.student_id }}</td></tr>
+          <tr><th class="text-muted">Email</th><td>{{ student.email }}</td></tr>
+          <tr><th class="text-muted">Phone</th><td>{{ student.phone or '—' }}</td></tr>
+          <tr><th class="text-muted">Class</th><td>{{ student.class_name or '—' }}</td></tr>
+          <tr><th class="text-muted">DOB</th><td>{{ student.dob or '—' }}</td></tr>
+          <tr><th class="text-muted">Address</th><td>{{ student.address or '—' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold"><i class="bi bi-clipboard-data text-gold me-2"></i>Marks</h5>
+      </div>
+      <div class="card-body">
+        {% if marks %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr><th>Subject</th><th>Marks</th><th>Total</th><th>%</th><th>Grade</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {% for m in marks %}
+              <tr>
+                <td class="fw-semibold">{{ m.subject }}</td>
+                <td>{{ m.marks }}</td>
+                <td>{{ m.total_marks }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px">
+                      <div class="progress-bar bg-primary-custom" style="width:{{ m.percentage }}%"></div>
+                    </div>
+                    {{ m.percentage }}%
+                  </div>
+                </td>
+                <td><span class="badge grade-badge-{{ m.grade|replace('+','p') }}">{{ m.grade }}</span></td>
+                <td class="text-muted small">{{ m.date_uploaded.strftime('%d %b %Y') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="text-muted text-center py-4">No marks uploaded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

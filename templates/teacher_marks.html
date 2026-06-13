@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Teacher — Upload Marks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold text-primary-custom">
+    <i class="bi bi-pencil-square me-2"></i>Upload Marks
+  </h2>
+  <a href="{{ url_for('teacher.export_marks') }}" class="btn btn-success">
+    <i class="bi bi-download me-2"></i>Export CSV
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary-custom text-white py-3">
+        <h6 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add Marks</h6>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Student</label>
+            <select name="student_id" class="form-select" required>
+              <option value="">Select student…</option>
+              {% for s in students %}
+              <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Subject</label>
+            <input type="text" name="subject" class="form-control"
+                   placeholder="e.g. Mathematics" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Marks Obtained</label>
+            <input type="number" name="marks" class="form-control"
+                   min="0" step="0.5" required/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Total Marks</label>
+            <input type="number" name="total_marks" class="form-control"
+                   value="100" min="1" step="0.5" required/>
+          </div>
+          <button type="submit" class="btn btn-primary-custom w-100">
+            <i class="bi bi-upload me-2"></i>Upload
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="card border-0 shadow-sm mt-3">
+      <div class="card-header bg-white border-0 pt-3 pb-0">
+        <h6 class="fw-bold"><i class="bi bi-funnel me-2 text-gold"></i>Filter Records</h6>
+      </div>
+      <div class="card-body">
+        <form method="GET">
+          <div class="mb-2">
+            <select name="student_filter" class="form-select form-select-sm">
+              <option value="">All students</option>
+              {% for s in students %}
+              <option value="{{ s.id }}"
+                {% if filter_student == s.id|string %}selected{% endif %}>
+                {{ s.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <input type="text" name="subject_filter" class="form-control form-control-sm"
+                   placeholder="Filter by subject…" value="{{ filter_subject }}"/>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary-custom flex-grow-1">Apply</button>
+            <a href="{{ url_for('teacher.marks') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold">
+          <i class="bi bi-list-check text-gold me-2"></i>
+          Records
+          <span class="badge bg-secondary ms-2">{{ marks_list|length }}</span>
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Student</th><th>Subject</th><th>Marks</th>
+                <th>%</th><th>Grade</th><th>Date</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in marks_list %}
+              <tr>
+                <td class="fw-semibold">{{ m.student.name }}</td>
+                <td>{{ m.subject }}</td>
+                <td>{{ m.marks }}/{{ m.total_marks }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;min-width:50px">
+                      <div class="progress-bar bg-primary-custom"
+                           style="width:{{ m.percentage }}%"></div>
+                    </div>
+                    {{ m.percentage }}%
+                  </div>
+                </td>
+                <td>
+                  <span class="badge grade-badge-{{ m.grade|replace('+','p') }}">{{ m.grade }}</span>
+                </td>
+                <td class="text-muted small">{{ m.date_uploaded.strftime('%d %b %Y') }}</td>
+                <td>
+                  <a href="{{ url_for('teacher.edit_mark', mark_id=m.id) }}"
+                     class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form method="POST"
+                        action="{{ url_for('teacher.delete_mark', mark_id=m.id) }}"
+                        class="d-inline"
+                        onsubmit="return confirm('Delete this record?')">
+                    <button class="btn btn-sm btn-outline-danger" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No records found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
